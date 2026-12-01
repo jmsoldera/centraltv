@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Central TV — Eventos de Hoje & Canais</title>
+  <title>Central TV — SmartTV</title>
   <style>
     :root {
       --bg: #080b11;
@@ -19,7 +19,7 @@
       --ok: #22c55e;
       --warn: #f59e0b;
       --gold: #fbbf24;
-      --radius: 14px;
+      --radius: 12px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,11 +30,10 @@
       color: #f4f7fc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
       min-height: 100vh;
-      line-height: 1.4;
+      line-height: 1.38;
       overflow-x: hidden;
     }
 
-    /* Banner de erro JS */
     .js-error-banner {
       display: none;
       background: #421419;
@@ -44,14 +43,14 @@
       font-size: 0.9rem;
     }
 
-    /* Cabeçalho */
+    /* ==================== CABEÇALHO ==================== */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(8, 11, 17, 0.96);
+      background: rgba(8, 11, 17, 0.97);
       border-bottom: 1px solid #263248;
-      padding: 14px 24px 12px;
+      padding: 12px 24px 10px;
     }
 
     .header-top {
@@ -60,7 +59,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .brand {
@@ -71,7 +70,7 @@
     }
 
     .brand h1 {
-      font-size: 1.65rem;
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -84,7 +83,7 @@
       border: 1px solid #263248;
       border-radius: 999px;
       padding: 4px 11px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: #9aa7bd;
     }
@@ -105,7 +104,7 @@
       align-items: center;
       gap: 8px;
       flex: 1;
-      max-width: 520px;
+      max-width: 500px;
       min-width: 220px;
     }
 
@@ -115,8 +114,8 @@
       color: #f4f7fc;
       border: 2px solid #263248;
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.98rem;
+      padding: 8px 13px;
+      font-size: 0.95rem;
     }
 
     .search-input:focus {
@@ -125,19 +124,15 @@
       box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35);
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
 
     .btn {
       background: #161d2b;
       color: #f4f7fc;
       border: 2px solid #263248;
       border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.9rem;
+      padding: 8px 13px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -147,11 +142,13 @@
     .btn:focus {
       outline: none;
       border-color: #38bdf8;
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.38);
-      transform: scale(1.04);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.4);
+      transform: scale(1.03);
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: #0c4a6e; border-color: #38bdf8; }
+    .btn-play { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+    .btn-play:focus { border-color: #4ade80; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.45); }
     .btn-danger { background: #421419; border-color: #ef4444; }
     .btn-fav.active { background: rgba(251, 191, 36, 0.16); border-color: #fbbf24; color: #fde68a; }
 
@@ -173,8 +170,8 @@
       color: #9aa7bd;
       border: 2px solid #263248;
       border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 0.92rem;
+      padding: 6px 14px;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -191,18 +188,17 @@
       background: rgba(255, 255, 255, 0.14);
       padding: 1px 8px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #fff;
     }
-
     .tab-count.live-count { background: #ef4444; }
-    .remote-hint { font-size: 0.8rem; color: #9aa7bd; }
+    .remote-hint { font-size: 0.78rem; color: #9aa7bd; }
 
     .sub-nav {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 10px 2px 4px;
+      padding: 9px 2px 3px;
     }
     .sub-nav:empty { display: none; }
 
@@ -212,8 +208,8 @@
       color: #9aa7bd;
       border: 2px solid #263248;
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.86rem;
+      padding: 5px 13px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -226,9 +222,9 @@
       color: #f4f7fc;
     }
 
-    /* Principal */
+    /* ==================== CONTEÚDO PRINCIPAL ==================== */
     main {
-      padding: 20px 24px 72px;
+      padding: 18px 24px 72px;
       max-width: 1920px;
       margin: 0 auto;
     }
@@ -243,7 +239,7 @@
     }
 
     .status-box h3 { font-size: 1.2rem; margin-bottom: 8px; }
-    .status-box p { font-size: 0.98rem; color: #9aa7bd; margin-bottom: 14px; max-width: 720px; margin-left: auto; margin-right: auto; }
+    .status-box p { font-size: 0.96rem; color: #9aa7bd; margin-bottom: 14px; max-width: 720px; margin-left: auto; margin-right: auto; }
     .status-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
     .diag-log {
       margin: 14px auto 0;
@@ -260,7 +256,7 @@
       word-break: break-word;
     }
 
-    .section-block { margin-bottom: 40px; }
+    .section-block { margin-bottom: 36px; }
 
     .section-header {
       display: flex;
@@ -274,20 +270,20 @@
     }
     .section-header.live-border { border-left-color: #ef4444; }
     .section-header.gold-border { border-left-color: #fbbf24; }
-    .section-header h2 { font-size: 1.4rem; font-weight: 800; display: inline; margin-right: 10px; }
-    .section-count { font-size: 0.9rem; color: #9aa7bd; font-weight: 600; }
+    .section-header h2 { font-size: 1.35rem; font-weight: 800; display: inline; margin-right: 10px; }
+    .section-count { font-size: 0.88rem; color: #9aa7bd; font-weight: 600; }
 
-    /* Grids */
+    /* Grids uniformes */
     .channel-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 15px;
     }
 
     .event-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 15px;
     }
 
     .card {
@@ -298,8 +294,8 @@
       background: #161d2b;
       color: #f4f7fc;
       border: 2px solid #263248;
-      border-radius: 14px;
-      padding: 15px;
+      border-radius: 12px;
+      padding: 14px;
       cursor: pointer;
     }
 
@@ -308,7 +304,7 @@
       outline: none;
       background: #1f293d;
       border-color: #38bdf8;
-      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.38), 0 12px 26px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.38), 0 10px 24px rgba(0, 0, 0, 0.55);
       transform: scale(1.03);
       z-index: 4;
     }
@@ -323,9 +319,9 @@
     }
 
     .logo-wrap {
-      width: 70px;
-      height: 48px;
-      border-radius: 10px;
+      width: 66px;
+      height: 44px;
+      border-radius: 9px;
       background: #0b0f17;
       border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
@@ -336,23 +332,24 @@
       padding: 4px;
     }
     .logo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .logo-fallback { font-size: 0.95rem; font-weight: 800; color: #38bdf8; }
+    .logo-fallback { font-size: 0.92rem; font-weight: 800; color: #38bdf8; }
 
-    .card-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .card-badges { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
     .tag {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
       text-transform: uppercase;
     }
     .tag-quality { color: #bae6fd; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tag-sources { color: #cbd5e1; background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.3); text-transform: none; }
     .tag-fav { color: #fde68a; background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); }
     .tag-today { color: #bae6fd; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); }
     .tag-live { color: #fff; background: #ef4444; }
 
     .channel-name {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 700;
       margin-bottom: 5px;
       white-space: nowrap;
@@ -360,17 +357,23 @@
       text-overflow: ellipsis;
     }
 
+    /* Descrição travada em no máximo 2 linhas compactas */
     .epg-now {
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       color: #d6e0f0;
-      min-height: 2.2em;
+      line-height: 1.32;
+      height: 2.64em;
+      max-height: 2.64em;
       overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       margin-bottom: 6px;
     }
     .epg-now.muted { color: #9aa7bd; }
 
     .epg-meta {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #9aa7bd;
       margin-top: auto;
       white-space: nowrap;
@@ -387,7 +390,7 @@
       margin-bottom: 10px;
     }
     .event-comp {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #7dd3fc;
       white-space: nowrap;
@@ -406,62 +409,275 @@
       margin-bottom: 10px;
     }
     .team-box { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; min-width: 0; }
-    .team-logo { width: 36px; height: 36px; object-fit: contain; }
-    .team-name { font-size: 0.9rem; font-weight: 700; width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .vs-badge { font-size: 0.78rem; font-weight: 800; color: #9aa7bd; padding: 3px 7px; background: rgba(255, 255, 255, 0.08); border-radius: 6px; }
+    .team-logo { width: 34px; height: 34px; object-fit: contain; }
+    .team-name { font-size: 0.88rem; font-weight: 700; width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vs-badge { font-size: 0.76rem; font-weight: 800; color: #9aa7bd; padding: 3px 7px; background: rgba(255, 255, 255, 0.08); border-radius: 6px; }
     .event-body { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .event-poster { width: 74px; height: 54px; border-radius: 8px; overflow: hidden; background: #0b0f17; flex-shrink: 0; }
+    .event-poster { width: 72px; height: 52px; border-radius: 8px; overflow: hidden; background: #0b0f17; flex-shrink: 0; }
     .event-poster img { width: 100%; height: 100%; object-fit: cover; }
-    .event-title { font-size: 1.04rem; font-weight: 700; }
+    .event-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+      max-height: 2.6em;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
     .event-footer {
       display: flex;
       justify-content: space-between;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #9aa7bd;
       margin-top: auto;
       padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    /* Player Overlay */
+    /* ==================== PLAYER ESTILO IPTV SMARTERS ==================== */
     .overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
       z-index: 100;
-      background: #000;
+      background: #06090f;
       display: none;
       flex-direction: column;
     }
     .overlay.open { display: flex; }
-    .overlay.hud-hidden .player-bar { display: none; }
+
+    /* Modo 100% Tela Cheia (oculta barra superior e painel lateral) */
+    .overlay.hud-hidden .player-bar,
+    .overlay.hud-hidden .player-sidebar {
+      display: none;
+    }
+
+    /* Apenas barra lateral recolhida */
+    .overlay.sidebar-collapsed .player-sidebar {
+      display: none;
+    }
 
     .player-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 10px;
-      background: #0d121c;
+      background: #0d1320;
       border-bottom: 1px solid #263248;
-      padding: 10px 16px;
+      padding: 8px 14px;
+      flex-shrink: 0;
     }
-    .player-left, .player-controls, .server-list { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .player-meta { flex: 1; min-width: 180px; padding: 0 6px; }
-    .player-title { font-size: 1.08rem; font-weight: 800; }
-    .player-epg { font-size: 0.86rem; color: #9aa7bd; }
-    .btn-server.active { background: #0c4a6e; border-color: #38bdf8; }
-    .player-stage { position: relative; flex: 1; width: 100%; background: #000; }
-    .player-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    .player-left, .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+
+    .player-meta {
+      flex: 1;
+      min-width: 140px;
+      padding: 0 8px;
+      overflow: hidden;
+    }
+
+    .player-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-epg {
+      font-size: 0.8rem;
+      color: #9aa7bd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Área dividida lado a lado (Sidebar esquerda + Vídeo direita) */
+    .player-workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .player-sidebar {
+      width: 310px;
+      min-width: 260px;
+      max-width: 36vw;
+      background: #0c111c;
+      border-right: 1px solid #263248;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 10px 8px;
+      border-bottom: 1px solid #1e293b;
+      background: #0f1523;
+      flex-shrink: 0;
+    }
+
+    .sidebar-tab {
+      flex: 1;
+      background: #161d2b;
+      color: #9aa7bd;
+      border: 2px solid #263248;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .sidebar-tab.active {
+      background: #0c4a6e;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .sidebar-tab:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4);
+      color: #fff;
+    }
+
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .source-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      background: #151c2a;
+      color: #e2e8f0;
+      border: 2px solid #222d42;
+      border-radius: 9px;
+      padding: 10px 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .source-item:hover {
+      background: #1d273b;
+      border-color: #3a4d70;
+    }
+
+    .source-item.active {
+      background: #0c3b5a;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .source-item:focus {
+      outline: none;
+      background: #1a334d;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+
+    .source-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .source-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .source-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-qual {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .player-stage {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: #000;
+      min-width: 0;
+    }
+
+    .player-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
     .player-loading {
-      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-      display: none; align-items: center; justify-content: center;
-      background: rgba(0, 0, 0, 0.85); color: #fff; font-size: 1.1rem; font-weight: 600; z-index: 2;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      z-index: 2;
+      pointer-events: none;
     }
     .player-loading.visible { display: flex; }
-    .hud-restore-btn {
-      position: fixed; top: 12px; right: 16px; z-index: 120; display: none; opacity: 0.78;
+
+    /* Controles flutuantes discretos no modo Tela Cheia 100% */
+    .hud-floating {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 120;
+      display: none;
+      gap: 8px;
+      opacity: 0.72;
     }
-    .overlay.hud-hidden .hud-restore-btn { display: inline-block; }
+    .hud-floating:hover, .hud-floating:focus-within { opacity: 1; }
+    .overlay.hud-hidden .hud-floating { display: flex; }
 
     /* Modal de Conexão */
     .modal-backdrop {
@@ -499,28 +715,42 @@
 
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
       background: #142238;
       color: #fff;
       border: 1px solid #38bdf8;
       border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 0.92rem;
+      padding: 8px 18px;
+      font-size: 0.9rem;
       font-weight: 600;
       display: none;
       z-index: 200;
     }
     .toast.show { display: block; }
 
-    @media (max-width: 768px) {
-      header { padding: 12px 14px 10px; }
-      main { padding: 14px 14px 54px; }
+    /* Celular/Tela estreita: empilha player em cima e lista de fontes abaixo */
+    @media (max-width: 820px) {
+      header { padding: 10px 12px 8px; }
+      main { padding: 14px 12px 54px; }
       .remote-hint { display: none; }
       .search-form { order: 3; max-width: 100%; width: 100%; }
-      .channel-grid { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
+      .channel-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 11px; }
       .event-grid { grid-template-columns: 1fr; }
+
+      .player-bar { flex-wrap: wrap; padding: 8px 10px; }
+      .player-controls { flex-wrap: wrap; }
+      .player-workspace { flex-direction: column-reverse; }
+      .player-sidebar {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        height: 44%;
+        border-right: 0;
+        border-top: 1px solid #263248;
+      }
+      .player-stage { height: 56%; flex: none; }
     }
   </style>
 </head>
@@ -577,38 +807,53 @@
     </div>
   </main>
 
-  <!-- Player -->
+  <!-- Player estilo IPTV Smarters (Lado a Lado) -->
   <div class="overlay" id="player-overlay" role="dialog" aria-modal="true">
     <div class="player-bar">
       <div class="player-left">
         <button type="button" class="btn btn-danger" id="btn-close-player">← Voltar</button>
-        <button type="button" class="btn" id="btn-prev-item">◀</button>
-        <button type="button" class="btn" id="btn-next-item">▶</button>
+        <button type="button" class="btn" id="btn-prev-item" title="Anterior">◀</button>
+        <button type="button" class="btn" id="btn-next-item" title="Próximo">▶</button>
       </div>
+
       <div class="player-meta">
         <div class="player-title" id="player-title">Transmissão</div>
         <div class="player-epg" id="player-epg"></div>
       </div>
+
       <div class="player-controls">
-        <div class="server-list" id="server-list"></div>
-        <button type="button" class="btn btn-fav" id="btn-player-fav">★ Favoritar</button>
-        <button type="button" class="btn" id="btn-hide-hud">Ocultar Barra</button>
-        <button type="button" class="btn btn-primary" id="btn-fullscreen">Tela Cheia</button>
+        <button type="button" class="btn btn-play" id="btn-tap-play">▶ Dar Play</button>
+        <button type="button" class="btn btn-fav" id="btn-player-fav">★</button>
+        <button type="button" class="btn" id="btn-toggle-sidebar">☰ Lista</button>
+        <button type="button" class="btn btn-primary" id="btn-hide-hud">⛶ Tela Cheia</button>
       </div>
     </div>
 
-    <button type="button" class="btn btn-primary hud-restore-btn" id="btn-show-hud">Mostrar Controles</button>
+    <div class="hud-floating">
+      <button type="button" class="btn btn-play" id="btn-float-play">▶ Play</button>
+      <button type="button" class="btn btn-primary" id="btn-show-hud">Controles</button>
+    </div>
 
-    <div class="player-stage" id="player-stage">
-      <div class="player-loading" id="player-loading">Carregando transmissão...</div>
-      <iframe id="player-frame" src="about:blank" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+    <div class="player-workspace">
+      <aside class="player-sidebar" id="player-sidebar">
+        <div class="sidebar-tabs">
+          <button type="button" class="sidebar-tab active" id="stab-sources">Fontes (0)</button>
+          <button type="button" class="sidebar-tab" id="stab-list">Canais (0)</button>
+        </div>
+        <div class="sidebar-list" id="sidebar-list"></div>
+      </aside>
+
+      <div class="player-stage" id="player-stage">
+        <div class="player-loading" id="player-loading">Carregando transmissão...</div>
+        <iframe id="player-frame" src="about:blank" frameborder="0" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+      </div>
     </div>
   </div>
 
-  <!-- Modal de Conexão / Proxy -->
+  <!-- Modal de Conexão / Auto-Play -->
   <div class="modal-backdrop" id="config-modal">
     <div class="modal-card">
-      <h3>⚙ Configuração de Conexão com a API</h3>
+      <h3>⚙ Configuração</h3>
       <div class="field">
         <label for="cfg-api-base">URL Base da API</label>
         <input type="text" id="cfg-api-base" value="https://api.reidoscanais.im" />
@@ -620,6 +865,13 @@
           <option value="direct">Somente Direto (sem proxy)</option>
           <option value="proxy1">Proxy CORS 1 (corsproxy.io)</option>
           <option value="proxy2">Proxy CORS 2 (allorigins.win)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cfg-autoplay">Auto-Play via toque automático no App Android TV</label>
+        <select id="cfg-autoplay">
+          <option value="on">Ativado (toca o player após carregar)</option>
+          <option value="off">Desativado (somente ao apertar "▶ Dar Play")</option>
         </select>
       </div>
       <div class="diag-log" id="cfg-diag">Clique em "Salvar e Reconectar" para testar.</div>
@@ -644,9 +896,9 @@
         }
       };
 
-      var STORAGE_FAVS = 'smarttv_rdc_favs_v3';
-      var STORAGE_RECENT = 'smarttv_rdc_recent_v3';
-      var STORAGE_CFG = 'smarttv_rdc_cfg_v3';
+      var STORAGE_FAVS = 'smarttv_rdc_favs_v4';
+      var STORAGE_RECENT = 'smarttv_rdc_recent_v4';
+      var STORAGE_CFG = 'smarttv_rdc_cfg_v4';
       var REFRESH_MS = 5 * 60 * 1000;
 
       function loadStorage(key, fallback) {
@@ -668,12 +920,13 @@
       var state = {
         apiBase: (savedCfg && savedCfg.apiBase) || 'https://api.reidoscanais.im',
         connMode: (savedCfg && savedCfg.connMode) || 'auto',
+        autoPlayTap: (savedCfg && savedCfg.autoPlayTap) || 'on',
         activeRouteLabel: 'Direto',
         view: 'home',
         channels: [],
         eventsToday: [],
         eventCategories: [],
-        eventStatusFilter: 'all', // 'all' | 'live'
+        eventStatusFilter: 'all',
         eventCategoryFilter: 'all',
         searchQuery: '',
         searchResults: null,
@@ -685,8 +938,13 @@
         playerIndex: -1,
         currentItem: null,
         currentItemType: null,
+        currentEmbeds: [],
+        activeEmbedIndex: 0,
+        sidebarTab: 'sources', // 'sources' | 'list'
         lastFocusedEl: null
       };
+
+      var autoTapTimer = null;
 
       // Referências DOM
       var appEl = document.getElementById('app');
@@ -710,20 +968,24 @@
       var playerTitle = document.getElementById('player-title');
       var playerEpg = document.getElementById('player-epg');
       var playerFrame = document.getElementById('player-frame');
-      var playerStage = document.getElementById('player-stage');
       var playerLoading = document.getElementById('player-loading');
-      var serverList = document.getElementById('server-list');
+      var sidebarList = document.getElementById('sidebar-list');
+      var stabSources = document.getElementById('stab-sources');
+      var stabList = document.getElementById('stab-list');
       var btnClosePlayer = document.getElementById('btn-close-player');
       var btnPrevItem = document.getElementById('btn-prev-item');
       var btnNextItem = document.getElementById('btn-next-item');
+      var btnTapPlay = document.getElementById('btn-tap-play');
+      var btnFloatPlay = document.getElementById('btn-float-play');
       var btnPlayerFav = document.getElementById('btn-player-fav');
+      var btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
       var btnHideHud = document.getElementById('btn-hide-hud');
       var btnShowHud = document.getElementById('btn-show-hud');
-      var btnFullscreen = document.getElementById('btn-fullscreen');
 
       var configModal = document.getElementById('config-modal');
       var cfgApiBase = document.getElementById('cfg-api-base');
       var cfgMode = document.getElementById('cfg-mode');
+      var cfgAutoplay = document.getElementById('cfg-autoplay');
       var cfgDiag = document.getElementById('cfg-diag');
       var btnCloseConfig = document.getElementById('btn-close-config');
       var btnSaveConfig = document.getElementById('btn-save-config');
@@ -737,7 +999,14 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.className = 'toast';
-        }, 2500);
+        }, 2300);
+      }
+
+      function truncateText(text, maxLen) {
+        var clean = String(text || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+        if (!clean) return '';
+        if (clean.length <= maxLen) return clean;
+        return clean.slice(0, maxLen - 1).replace(/\s+$/, '') + '…';
       }
 
       function isSafeUrl(url) {
@@ -763,7 +1032,6 @@
         return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
       }
 
-      // Usado apenas internamente para filtrar eventos do dia atual (sem exibir horários)
       function parseEventDateObj(ts) {
         if (ts === null || ts === undefined || ts === '') return null;
         if (typeof ts === 'number' && !isNaN(ts)) {
@@ -787,20 +1055,14 @@
       function isEventToday(ev) {
         if (!ev) return false;
         if (isEventLive(ev)) return true;
-
         var dt = parseEventDateObj(ev.start_time || ev.starts_at || ev.timestamp || ev.date);
         if (dt) {
           var now = new Date();
-          return (
-            dt.getFullYear() === now.getFullYear() &&
+          return dt.getFullYear() === now.getFullYear() &&
             dt.getMonth() === now.getMonth() &&
-            dt.getDate() === now.getDate()
-          );
+            dt.getDate() === now.getDate();
         }
-
-        if (ev.formatted_time && normalizeText(ev.formatted_time).indexOf('hoje') !== -1) {
-          return true;
-        }
+        if (ev.formatted_time && normalizeText(ev.formatted_time).indexOf('hoje') !== -1) return true;
         return false;
       }
 
@@ -815,6 +1077,56 @@
         } catch (e) {
           el.scrollIntoView(true);
         }
+      }
+
+      /* ==================== PLAY AUTOMÁTICO / TOQUE NATIVO TV ==================== */
+      function triggerPlayerTap(isAuto) {
+        if (playerOverlay.className.indexOf('open') === -1) return;
+
+        var rect = playerFrame.getBoundingClientRect();
+        var vw = window.innerWidth || document.documentElement.clientWidth || 1;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 1;
+        var xRatio = (rect.left + rect.width / 2) / vw;
+        var yRatio = (rect.top + rect.height / 2) / vh;
+
+        // 1. Se rodando no App Android TV atualizado, dispara toque nativo no centro do iframe
+        if (window.AndroidTV && typeof window.AndroidTV.tap === 'function') {
+          try {
+            window.AndroidTV.tap(xRatio, yRatio);
+            if (!isAuto) showToast('Toque de Play enviado ao player');
+            return;
+          } catch (e) {}
+        }
+
+        // 2. Fallback para navegador comum (tenta postMessage + foco no iframe)
+        try {
+          playerFrame.focus();
+          if (playerFrame.contentWindow) {
+            playerFrame.contentWindow.postMessage({ action: 'play' }, '*');
+            playerFrame.contentWindow.postMessage('play', '*');
+          }
+        } catch (e) {}
+
+        if (!isAuto) {
+          showToast('Atualize o APK para ativar o toque automático no controle');
+        }
+      }
+
+      // Expõe função para o botão Play/Pause do controle remoto no Android
+      window.triggerPlayerTap = function () {
+        triggerPlayerTap(false);
+      };
+
+      function scheduleAutoPlayTap() {
+        clearTimeout(autoTapTimer);
+        if (state.autoPlayTap !== 'on') return;
+        if (!window.AndroidTV || typeof window.AndroidTV.tap !== 'function') return;
+
+        autoTapTimer = setTimeout(function () {
+          if (playerOverlay.className.indexOf('open') !== -1 && playerFrame.src !== 'about:blank') {
+            triggerPlayerTap(true);
+          }
+        }, 2000);
       }
 
       /* ==================== REDE COM FALLBACK CORS ==================== */
@@ -891,11 +1203,10 @@
             }
           });
         }
-
         tryNext();
       }
 
-      /* ==================== NORMALIZAÇÃO DE EVENTOS ==================== */
+      /* ==================== EVENTOS ==================== */
       function extractTeams(ev) {
         if (!ev || !ev.teams) return null;
         var t = ev.teams;
@@ -960,8 +1271,6 @@
             if (Object.prototype.hasOwnProperty.call(ev, k)) copy[k] = ev[k];
           }
           if (fromLive) copy._fromLive = true;
-
-          // Filtra estritamente eventos de hoje (ou ao vivo)
           if (!isEventToday(copy)) return;
 
           var id = String(copy.id || copy.slug || getEventTitle(copy));
@@ -975,17 +1284,11 @@
         }
 
         var i;
-        if (allList && allList.length) {
-          for (i = 0; i < allList.length; i++) add(allList[i], false);
-        }
-        if (liveList && liveList.length) {
-          for (i = 0; i < liveList.length; i++) add(liveList[i], true);
-        }
+        if (allList && allList.length) for (i = 0; i < allList.length; i++) add(allList[i], false);
+        if (liveList && liveList.length) for (i = 0; i < liveList.length; i++) add(liveList[i], true);
 
         var out = [];
         for (i = 0; i < order.length; i++) out.push(map[order[i]]);
-
-        // Ordena: Ao Vivo primeiro, depois por ordem alfabética do título
         out.sort(function (a, b) {
           var al = isEventLive(a) ? 0 : 1;
           var bl = isEventLive(b) ? 0 : 1;
@@ -1010,7 +1313,7 @@
         return out;
       }
 
-      /* ==================== CARREGAMENTO PRINCIPAL ==================== */
+      /* ==================== CARREGAMENTO ==================== */
       function loadAllData(focusFirst) {
         if (state.isLoading) return;
         state.isLoading = true;
@@ -1048,7 +1351,7 @@
             healthText.textContent = 'API Offline / Bloqueada';
             renderStatus(
               'Não foi possível conectar à API',
-              'As tentativas direta e via proxy falharam. Clique em "⚙ Conexão" para testar outro modo ou altere o DNS da TV para 1.1.1.1 / 8.8.8.8.',
+              'Verifique a internet ou clique em "⚙ Conexão" para testar outro modo.',
               true
             );
           }
@@ -1084,7 +1387,7 @@
           if (!err && data && data.data) {
             allSports = data.data;
             anySuccess = true;
-            state.lastDiag.push('[OK] /sports (' + route + '): ' + allSports.length + ' recebidos (filtrados para hoje)');
+            state.lastDiag.push('[OK] /sports (' + route + '): ' + allSports.length + ' recebidos');
           } else {
             state.lastDiag.push('[INFO] /sports -> ' + err);
           }
@@ -1185,7 +1488,7 @@
         countFavsEl.textContent = String(state.favorites.length);
       }
 
-      /* ==================== RENDERIZAÇÃO ==================== */
+      /* ==================== RENDERIZAÇÃO DE CARDS ==================== */
       function renderStatus(title, message, showActions) {
         appEl.textContent = '';
         var box = document.createElement('div');
@@ -1213,7 +1516,7 @@
           var btnCfg = document.createElement('button');
           btnCfg.type = 'button';
           btnCfg.className = 'btn';
-          btnCfg.textContent = '⚙ Configurar Proxy / URL';
+          btnCfg.textContent = '⚙ Configurar Conexão';
           btnCfg.onclick = openConfigModal;
           actions.appendChild(btnCfg);
 
@@ -1222,7 +1525,7 @@
           if (state.lastDiag.length > 0) {
             var log = document.createElement('div');
             log.className = 'diag-log';
-            log.textContent = 'Diagnóstico da tentativa:\n' + state.lastDiag.join('\n');
+            log.textContent = 'Diagnóstico:\n' + state.lastDiag.join('\n');
             box.appendChild(log);
           }
         }
@@ -1318,6 +1621,14 @@
           badges.appendChild(ft);
         }
 
+        var embedCount = channel.embeds && channel.embeds.length ? channel.embeds.length : 0;
+        if (embedCount > 1) {
+          var st = document.createElement('span');
+          st.className = 'tag tag-sources';
+          st.textContent = embedCount + ' fontes';
+          badges.appendChild(st);
+        }
+
         var qual = channel.embeds && channel.embeds[0] && channel.embeds[0].quality;
         if (qual) {
           var qt = document.createElement('span');
@@ -1337,15 +1648,17 @@
         var curr = channel.epg && channel.epg.current;
         var next = channel.epg && channel.epg.next;
 
+        // Descrição sempre enxuta (evita cards gigantes como CazéTV)
+        var rawSummary = (curr && curr.title) || channel.description || 'Transmissão ao vivo';
         var nowEl = document.createElement('div');
         nowEl.className = 'epg-now' + (curr && curr.title ? '' : ' muted');
-        nowEl.textContent = (curr && curr.title) || channel.description || 'Transmissão ao vivo';
+        nowEl.textContent = truncateText(rawSummary, 58);
         card.appendChild(nowEl);
 
         var meta = document.createElement('div');
         meta.className = 'epg-meta';
         meta.textContent = (next && next.title)
-          ? ('A seguir: ' + next.title)
+          ? ('A seguir: ' + truncateText(next.title, 34))
           : (channel.category || 'TV ao Vivo');
         card.appendChild(meta);
 
@@ -1366,7 +1679,7 @@
 
         var comp = document.createElement('span');
         comp.className = 'event-comp';
-        comp.textContent = getEventCompetition(ev);
+        comp.textContent = truncateText(getEventCompetition(ev), 36);
         header.appendChild(comp);
 
         var badge = document.createElement('span');
@@ -1426,7 +1739,7 @@
           }
           var tEl = document.createElement('div');
           tEl.className = 'event-title';
-          tEl.textContent = getEventTitle(ev);
+          tEl.textContent = truncateText(getEventTitle(ev), 64);
           body.appendChild(tEl);
           card.appendChild(body);
         }
@@ -1439,7 +1752,7 @@
 
         var cnt = ev.embeds && ev.embeds.length ? ev.embeds.length : 0;
         var srv = document.createElement('span');
-        srv.textContent = cnt > 0 ? (cnt + (cnt === 1 ? ' player' : ' players')) : 'Abrir evento';
+        srv.textContent = cnt > 0 ? (cnt + (cnt === 1 ? ' fonte' : ' fontes')) : 'Abrir evento';
         footer.appendChild(srv);
         card.appendChild(footer);
 
@@ -1449,6 +1762,7 @@
         return card;
       }
 
+      /* ==================== VIEWS ==================== */
       function buildChannelCategoryPills(groups, hasEventsSection) {
         subNavEl.textContent = '';
         if (hasEventsSection) {
@@ -1619,9 +1933,7 @@
         );
         var grid = document.createElement('div');
         grid.className = 'event-grid';
-        for (i = 0; i < filtered.length; i++) {
-          grid.appendChild(createEventCard(filtered[i], filtered, i));
-        }
+        for (i = 0; i < filtered.length; i++) grid.appendChild(createEventCard(filtered[i], filtered, i));
         sec.section.appendChild(grid);
         frag.appendChild(sec.section);
         appEl.appendChild(frag);
@@ -1674,7 +1986,7 @@
         }
 
         if (!frag.childNodes.length) {
-          renderStatus('Nenhum favorito salvo', 'Abra um canal e clique em "★ Favoritar" ou aperte F em cima do cartão.', false);
+          renderStatus('Nenhum favorito salvo', 'Abra um canal e clique em "★" ou aperte F em cima do cartão.', false);
         } else {
           appEl.appendChild(frag);
         }
@@ -1712,8 +2024,7 @@
       function updateActiveTabUI() {
         var btns = mainTabs.querySelectorAll('.tab-btn');
         for (var i = 0; i < btns.length; i++) {
-          var isAct = btns[i].getAttribute('data-view') === state.view;
-          btns[i].className = isAct ? 'tab-btn active' : 'tab-btn';
+          btns[i].className = btns[i].getAttribute('data-view') === state.view ? 'tab-btn active' : 'tab-btn';
         }
       }
 
@@ -1742,7 +2053,7 @@
         }
       }
 
-      /* ==================== PLAYER ==================== */
+      /* ==================== PLAYER ESTILO IPTV SMARTERS ==================== */
       function syncPlayerFavButton() {
         if (state.currentItemType === 'channel' && state.currentItem && state.currentItem.id) {
           var fav = isFav(state.currentItem.id);
@@ -1754,6 +2065,102 @@
         }
       }
 
+      function selectEmbedSource(index) {
+        if (index < 0 || index >= state.currentEmbeds.length) return;
+        state.activeEmbedIndex = index;
+        var emb = state.currentEmbeds[index];
+        playerLoading.textContent = 'Carregando transmissão...';
+        playerLoading.className = 'player-loading visible';
+        playerFrame.src = emb.embed_url;
+        if (state.sidebarTab === 'sources') {
+          renderPlayerSidebar();
+        }
+      }
+
+      function renderPlayerSidebar() {
+        stabSources.textContent = 'Fontes (' + state.currentEmbeds.length + ')';
+        stabList.textContent = (state.currentItemType === 'event' ? 'Eventos' : 'Canais') + ' (' + state.playerQueue.length + ')';
+        stabSources.className = state.sidebarTab === 'sources' ? 'sidebar-tab active' : 'sidebar-tab';
+        stabList.className = state.sidebarTab === 'list' ? 'sidebar-tab active' : 'sidebar-tab';
+
+        sidebarList.textContent = '';
+        var frag = document.createDocumentFragment();
+        var i;
+
+        if (state.sidebarTab === 'sources') {
+          if (state.currentEmbeds.length === 0) {
+            var empty = document.createElement('div');
+            empty.style.cssText = 'color:#9aa7bd;padding:16px 8px;font-size:0.86rem;text-align:center;';
+            empty.textContent = 'Nenhuma fonte disponível.';
+            frag.appendChild(empty);
+          } else {
+            for (i = 0; i < state.currentEmbeds.length; i++) {
+              (function (emb, idx) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'source-item' + (idx === state.activeEmbedIndex ? ' active' : '');
+
+                var left = document.createElement('span');
+                left.className = 'source-left';
+
+                var num = document.createElement('span');
+                num.className = 'source-num';
+                num.textContent = String(idx + 1);
+                left.appendChild(num);
+
+                var lbl = document.createElement('span');
+                lbl.className = 'source-label';
+                lbl.textContent = emb.provider || ('Fonte ' + (idx + 1));
+                left.appendChild(lbl);
+
+                btn.appendChild(left);
+
+                if (emb.quality) {
+                  var q = document.createElement('span');
+                  q.className = 'source-qual';
+                  q.textContent = emb.quality;
+                  btn.appendChild(q);
+                }
+
+                btn.onclick = function () { selectEmbedSource(idx); };
+                frag.appendChild(btn);
+              })(state.currentEmbeds[i], i);
+            }
+          }
+        } else {
+          for (i = 0; i < state.playerQueue.length; i++) {
+            (function (item, idx) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'source-item' + (idx === state.playerIndex ? ' active' : '');
+
+              var left = document.createElement('span');
+              left.className = 'source-left';
+
+              var num = document.createElement('span');
+              num.className = 'source-num';
+              num.textContent = String(idx + 1);
+              left.appendChild(num);
+
+              var lbl = document.createElement('span');
+              lbl.className = 'source-label';
+              lbl.textContent = state.currentItemType === 'event' ? getEventTitle(item) : (item.name || 'Canal');
+              left.appendChild(lbl);
+
+              btn.appendChild(left);
+
+              btn.onclick = function () {
+                state.playerIndex = idx;
+                loadItemInPlayer(state.currentItemType, item);
+              };
+              frag.appendChild(btn);
+            })(state.playerQueue[i], i);
+          }
+        }
+
+        sidebarList.appendChild(frag);
+      }
+
       function renderEmbedsInPlayer(type, item) {
         state.currentItem = item;
         if (type === 'channel') {
@@ -1762,16 +2169,15 @@
           var curr = item.epg && item.epg.current;
           var next = item.epg && item.epg.next;
           var parts = [];
-          if (curr && curr.title) parts.push('Agora: ' + curr.title);
-          if (next && next.title) parts.push('A seguir: ' + next.title);
-          playerEpg.textContent = parts.join(' • ') || item.description || '';
+          if (curr && curr.title) parts.push('Agora: ' + truncateText(curr.title, 48));
+          if (next && next.title) parts.push('A seguir: ' + truncateText(next.title, 36));
+          playerEpg.textContent = parts.join(' • ') || truncateText(item.description || '', 72);
         } else {
           playerTitle.textContent = getEventTitle(item);
           playerEpg.textContent = getEventCompetition(item) + (isEventLive(item) ? ' • AO VIVO' : ' • HOJE');
         }
 
         syncPlayerFavButton();
-        serverList.textContent = '';
 
         var embeds = [];
         if (item.embeds && item.embeds.length) {
@@ -1779,39 +2185,28 @@
             if (item.embeds[i] && isSafeUrl(item.embeds[i].embed_url)) embeds.push(item.embeds[i]);
           }
         }
+        state.currentEmbeds = embeds;
+        state.activeEmbedIndex = 0;
+        // Se tem mais de 1 fonte, abre na aba Fontes; se tem só 1, abre na aba Canais estilo IPTV
+        state.sidebarTab = embeds.length > 1 ? 'sources' : 'list';
+        renderPlayerSidebar();
+
+        btnPrevItem.disabled = state.playerQueue.length <= 1;
+        btnNextItem.disabled = state.playerQueue.length <= 1;
 
         if (embeds.length === 0) {
-          playerLoading.textContent = 'Nenhum player disponível para esta transmissão.';
+          playerLoading.textContent = 'Nenhuma fonte disponível para esta transmissão.';
           playerLoading.className = 'player-loading visible';
           return;
         }
 
         playerLoading.textContent = 'Carregando transmissão...';
         playerLoading.className = 'player-loading visible';
-
-        for (var j = 0; j < embeds.length; j++) {
-          (function (emb, index) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'btn btn-server' + (index === 0 ? ' active' : '');
-            b.textContent = (emb.provider || ('Player ' + (index + 1))) + (emb.quality ? ' • ' + emb.quality : '');
-            b.onclick = function () {
-              var all = serverList.querySelectorAll('.btn-server');
-              for (var k = 0; k < all.length; k++) all[k].className = 'btn btn-server';
-              b.className = 'btn btn-server active';
-              playerLoading.className = 'player-loading visible';
-              playerFrame.src = emb.embed_url;
-            };
-            serverList.appendChild(b);
-          })(embeds[j], j);
-        }
-
         playerFrame.src = embeds[0].embed_url;
-        btnPrevItem.disabled = state.playerQueue.length <= 1;
-        btnNextItem.disabled = state.playerQueue.length <= 1;
       }
 
       function loadItemInPlayer(type, item) {
+        clearTimeout(autoTapTimer);
         state.currentItemType = type;
         playerFrame.src = 'about:blank';
         playerLoading.textContent = 'Carregando transmissão...';
@@ -1841,7 +2236,7 @@
         playerOverlay.className = 'overlay open';
         document.body.style.overflow = 'hidden';
         loadItemInPlayer(type, state.playerQueue[idx]);
-        btnClosePlayer.focus();
+        btnTapPlay.focus();
       }
 
       function zapPlayer(delta) {
@@ -1852,6 +2247,7 @@
 
       function closePlayer() {
         if (playerOverlay.className.indexOf('open') === -1) return;
+        clearTimeout(autoTapTimer);
         if (document.fullscreenElement && document.exitFullscreen) {
           try { document.exitFullscreen(); } catch (e) {}
         }
@@ -1863,27 +2259,18 @@
         }
       }
 
-      function toggleFullscreen() {
-        var el = playerStage;
-        if (!document.fullscreenElement) {
-          var req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
-          if (req) req.call(el);
-        } else {
-          var ex = document.exitFullscreen || document.webkitExitFullscreen;
-          if (ex) ex.call(document);
-        }
-      }
-
       playerFrame.onload = function () {
         if (playerFrame.src && playerFrame.src !== 'about:blank') {
           playerLoading.className = 'player-loading';
+          scheduleAutoPlayTap();
         }
       };
 
-      /* ==================== MODAL DE CONEXÃO ==================== */
+      /* ==================== MODAL DE CONFIGURAÇÃO ==================== */
       function openConfigModal() {
         cfgApiBase.value = state.apiBase;
         cfgMode.value = state.connMode;
+        cfgAutoplay.value = state.autoPlayTap;
         cfgDiag.textContent = state.lastDiag.length ? state.lastDiag.join('\n') : 'Nenhuma requisição registrada ainda.';
         configModal.className = 'modal-backdrop open';
         cfgMode.focus();
@@ -1894,7 +2281,7 @@
         btnConfig.focus();
       }
 
-      /* ==================== CONTROLE REMOTO ==================== */
+      /* ==================== NAVEGAÇÃO CONTROLE REMOTO ==================== */
       function moveFocus(dir) {
         var container = configModal.className.indexOf('open') !== -1
           ? configModal
@@ -1965,7 +2352,7 @@
             if (e.preventDefault) e.preventDefault();
             if (playerOverlay.className.indexOf('hud-hidden') !== -1) {
               playerOverlay.className = 'overlay open';
-              btnClosePlayer.focus();
+              btnTapPlay.focus();
             } else {
               closePlayer();
             }
@@ -1981,6 +2368,11 @@
         if (playerOverlay.className.indexOf('open') !== -1) {
           if (code === 33 || code === 427) { if (e.preventDefault) e.preventDefault(); zapPlayer(1); return; }
           if (code === 34 || code === 428) { if (e.preventDefault) e.preventDefault(); zapPlayer(-1); return; }
+          if (!typing && (key === 'p' || key === 'P' || code === 80 || code === 179)) {
+            if (e.preventDefault) e.preventDefault();
+            triggerPlayerTap(false);
+            return;
+          }
         }
 
         if (!typing && (key === 'f' || key === 'F' || code === 70)) {
@@ -2034,28 +2426,48 @@
       btnSaveConfig.onclick = function () {
         state.apiBase = (cfgApiBase.value || 'https://api.reidoscanais.im').replace(/^\s+|\s+$/g, '');
         state.connMode = cfgMode.value || 'auto';
-        saveStorage(STORAGE_CFG, { apiBase: state.apiBase, connMode: state.connMode });
+        state.autoPlayTap = cfgAutoplay.value || 'on';
+        saveStorage(STORAGE_CFG, {
+          apiBase: state.apiBase,
+          connMode: state.connMode,
+          autoPlayTap: state.autoPlayTap
+        });
         closeConfigModal();
         loadAllData(true);
       };
 
+      stabSources.onclick = function () { state.sidebarTab = 'sources'; renderPlayerSidebar(); };
+      stabList.onclick = function () { state.sidebarTab = 'list'; renderPlayerSidebar(); };
+
       btnClosePlayer.onclick = closePlayer;
       btnPrevItem.onclick = function () { zapPlayer(-1); };
       btnNextItem.onclick = function () { zapPlayer(1); };
+      btnTapPlay.onclick = function () { triggerPlayerTap(false); };
+      btnFloatPlay.onclick = function () { triggerPlayerTap(false); };
+
       btnPlayerFav.onclick = function () {
         if (state.currentItemType === 'channel' && state.currentItem) {
           toggleFavorite(state.currentItem.id);
         }
       };
+
+      btnToggleSidebar.onclick = function () {
+        if (playerOverlay.className.indexOf('sidebar-collapsed') !== -1) {
+          playerOverlay.className = 'overlay open';
+        } else {
+          playerOverlay.className = 'overlay open sidebar-collapsed';
+        }
+      };
+
       btnHideHud.onclick = function () {
         playerOverlay.className = 'overlay open hud-hidden';
-        btnShowHud.focus();
+        btnFloatPlay.focus();
       };
+
       btnShowHud.onclick = function () {
         playerOverlay.className = 'overlay open';
-        btnClosePlayer.focus();
+        btnTapPlay.focus();
       };
-      btnFullscreen.onclick = toggleFullscreen;
 
       /* ==================== INICIALIZAÇÃO ==================== */
       loadAllData(true);
