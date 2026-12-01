@@ -14,20 +14,21 @@
       min-height: 100vh;
     }
 
-    /* Topo */
+    /* Topo limpo (sem botões nem caixas de texto) */
     .top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      padding: 8px 14px;
+      padding: 0 16px;
       background: #0f1623;
       border-bottom: 1px solid #1e293b;
-      height: 54px;
+      height: 46px;
     }
-    .top h1 { font-size: 1.2rem; font-weight: 800; white-space: nowrap; }
+    .top h1 { font-size: 1.15rem; font-weight: 800; white-space: nowrap; }
     .status {
       font-size: 0.78rem;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 99px;
       background: #172133;
       color: #94a3b8;
@@ -35,18 +36,6 @@
     }
     .status.ok { color: #4ade80; }
     .status.err { color: #f87171; }
-
-    .search { display: flex; gap: 6px; flex: 1; max-width: 420px; margin-left: auto; }
-    .search input {
-      flex: 1;
-      height: 34px;
-      padding: 0 10px;
-      background: #172133;
-      color: #fff;
-      border: 2px solid #26354d;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
 
     .btn {
       height: 34px;
@@ -63,7 +52,7 @@
     .btn-blue { background: #0c4a6e; border-color: #38bdf8; color: #fff; }
     .btn-green { background: #14532d; border-color: #22c55e; color: #dcfce7; }
     .btn:disabled { opacity: 0.4; cursor: default; }
-    button:focus, input:focus {
+    button:focus {
       outline: none;
       border-color: #38bdf8 !important;
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45);
@@ -73,7 +62,7 @@
     .grid {
       display: flex;
       width: 100%;
-      height: calc(100vh - 54px);
+      height: calc(100vh - 46px);
       min-height: 460px;
     }
 
@@ -294,8 +283,6 @@
     }
 
     @media (max-width: 820px) {
-      .top { height: auto; flex-wrap: wrap; }
-      .search { width: 100%; max-width: 100%; margin-left: 0; }
       .grid { flex-direction: column; height: auto; }
       .col-cats { width: 100%; display: flex; gap: 6px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #1e293b; }
       .cat { width: auto; flex-shrink: 0; margin-bottom: 0; }
@@ -309,12 +296,6 @@
   <div class="top">
     <h1>Central TV</h1>
     <span class="status" id="status">Iniciando...</span>
-    <form class="search" id="search-form">
-      <input type="search" id="q" placeholder="Buscar canal ou evento de hoje..." autocomplete="off">
-      <button type="submit" class="btn btn-blue">Buscar</button>
-      <button type="button" class="btn" id="btn-clear-search" style="display:none">Limpar</button>
-    </form>
-    <button type="button" class="btn" id="btn-reload">Atualizar</button>
   </div>
 
   <div class="grid">
@@ -362,7 +343,6 @@
       var activeEmbeds = [];
       var activeEmbedIdx = 0;
       var fullscreen = false;
-      var searchTerm = '';
       var lastFocus = null;
       var tapTimer = null;
       var toastTimer = null;
@@ -381,9 +361,6 @@
       var btnFs = document.getElementById('btn-fs');
       var btnShowHud = document.getElementById('btn-show-hud');
       var btnClosePlayer = document.getElementById('btn-close-player');
-      var btnClear = document.getElementById('btn-clear-search');
-      var btnReload = document.getElementById('btn-reload');
-      var inputQ = document.getElementById('q');
       var elToast = document.getElementById('toast');
 
       function toast(t) {
@@ -451,7 +428,9 @@
         if (isLive(ev)) return true;
         var ts = ev.start_time || ev.starts_at || ev.timestamp || ev.date;
         if (ts) {
-          var d = typeof ts === 'number' ? new Date(ts > 1e12 ? ts : ts * 1000) : new Date(/^\d+$/.test(ts) ? Number(ts) * 1000 : ts);
+          var d = typeof ts === 'number'
+            ? new Date(ts > 1e12 ? ts : ts * 1000)
+            : new Date(/^\d+$/.test(ts) ? Number(ts) * 1000 : ts);
           if (!isNaN(d.getTime())) {
             var now = new Date();
             return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
@@ -510,14 +489,11 @@
         function addCat(id, label, count, liveBadge) {
           var b = document.createElement('button');
           b.type = 'button';
-          b.className = 'cat' + (!searchTerm && activeCat === id ? ' active' : '');
+          b.className = 'cat' + (activeCat === id ? ' active' : '');
           b.innerHTML = '<span></span><span class="cnt' + (liveBadge ? ' live' : '') + '"></span>';
           b.firstChild.textContent = label;
           b.lastChild.textContent = String(count);
           b.onclick = function () {
-            searchTerm = '';
-            inputQ.value = '';
-            btnClear.style.display = 'none';
             activeCat = id;
             renderCats();
             renderList(false);
@@ -534,19 +510,7 @@
         currentList = [];
         var i;
 
-        if (searchTerm) {
-          var q = norm(searchTerm);
-          for (i = 0; i < eventsToday.length; i++) {
-            if (norm(evTitle(eventsToday[i]) + ' ' + evComp(eventsToday[i])).indexOf(q) !== -1) {
-              currentList.push({ t: 'event', d: eventsToday[i] });
-            }
-          }
-          for (i = 0; i < channels.length; i++) {
-            var ch = channels[i];
-            var txt = norm((ch.name || '') + ' ' + (ch.category || '') + ' ' + ((ch.epg && ch.epg.current && ch.epg.current.title) || ''));
-            if (txt.indexOf(q) !== -1) currentList.push({ t: 'channel', d: ch });
-          }
-        } else if (activeCat === 'events') {
+        if (activeCat === 'events') {
           for (i = 0; i < eventsToday.length; i++) currentList.push({ t: 'event', d: eventsToday[i] });
         } else {
           var target = activeCat.indexOf('c:') === 0 ? activeCat.slice(2) : null;
@@ -561,7 +525,7 @@
         if (!currentList.length) {
           var m = document.createElement('div');
           m.className = 'msg';
-          m.textContent = activeCat === 'events' ? 'Nenhum evento listado para hoje.' : 'Nenhum resultado encontrado.';
+          m.textContent = activeCat === 'events' ? 'Nenhum evento listado para hoje.' : 'Nenhum canal nesta categoria.';
           elList.appendChild(m);
           return;
         }
@@ -788,7 +752,7 @@
       }
 
       function moveFocus(dir) {
-        var nodes = document.querySelectorAll('button, input');
+        var nodes = document.querySelectorAll('button');
         var list = [], i;
         for (i = 0; i < nodes.length; i++) {
           if (!nodes[i].disabled && nodes[i].offsetParent !== null) list.push(nodes[i]);
@@ -822,44 +786,24 @@
       document.onkeydown = function (e) {
         e = e || window.event;
         var k = e.keyCode || e.which;
-        var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
 
-        if (k === 27 || k === 461 || k === 10009 || (k === 8 && !typing)) {
+        if (k === 27 || k === 461 || k === 10009 || k === 8) {
           if (fullscreen) { e.preventDefault(); exitFs(); return; }
-          if (searchTerm) { e.preventDefault(); btnClear.click(); return; }
         }
 
         if (fullscreen) {
           if (k === 13 || k === 23 || k === 179) { e.preventDefault(); tapPlay(false); }
-          else if (k === 33 || k === 427) { e.preventDefault(); openItem((activeIdx + 1) % currentList.length); }
-          else if (k === 34 || k === 428) { e.preventDefault(); openItem((activeIdx - 1 + currentList.length) % currentList.length); }
+          else if ((k === 33 || k === 427) && currentList.length > 1) { e.preventDefault(); openItem((activeIdx + 1) % currentList.length); }
+          else if ((k === 34 || k === 428) && currentList.length > 1) { e.preventDefault(); openItem((activeIdx - 1 + currentList.length) % currentList.length); }
           return;
         }
 
         if (k >= 37 && k <= 40) {
-          if (typing && (k === 37 || k === 39)) return;
           e.preventDefault();
           moveFocus(k);
         }
       };
 
-      document.getElementById('search-form').onsubmit = function (e) {
-        e.preventDefault();
-        searchTerm = inputQ.value.replace(/^\s+|\s+$/g, '');
-        btnClear.style.display = searchTerm ? 'inline-block' : 'none';
-        renderCats();
-        renderList(true);
-      };
-
-      btnClear.onclick = function () {
-        searchTerm = '';
-        inputQ.value = '';
-        btnClear.style.display = 'none';
-        renderCats();
-        renderList(true);
-      };
-
-      btnReload.onclick = function () { loadAll(false); };
       btnPlay.onclick = function () { tapPlay(false); };
       btnFs.onclick = function () { enterFs(btnFs); };
       btnShowHud.onclick = exitFs;
