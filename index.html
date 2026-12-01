@@ -12,9 +12,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 15px;
       min-height: 100vh;
+      overflow: hidden;
     }
 
-    /* Topo limpo (sem botões nem caixas de texto) */
+    /* Topo limpo */
     .top {
       display: flex;
       align-items: center;
@@ -23,9 +24,9 @@
       padding: 0 16px;
       background: #0f1623;
       border-bottom: 1px solid #1e293b;
-      height: 46px;
+      height: 44px;
     }
-    .top h1 { font-size: 1.15rem; font-weight: 800; white-space: nowrap; }
+    .top h1 { font-size: 1.12rem; font-weight: 800; white-space: nowrap; }
     .status {
       font-size: 0.78rem;
       padding: 3px 10px;
@@ -55,15 +56,14 @@
     button:focus {
       outline: none;
       border-color: #38bdf8 !important;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.5);
     }
 
     /* 3 Colunas estilo IPTV Smarters */
     .grid {
       display: flex;
       width: 100%;
-      height: calc(100vh - 46px);
-      min-height: 460px;
+      height: calc(100vh - 44px);
     }
 
     .col-cats {
@@ -76,7 +76,7 @@
     }
 
     .col-list {
-      width: 315px;
+      width: 320px;
       background: #0e1421;
       border-right: 1px solid #1e293b;
       overflow-y: auto;
@@ -120,8 +120,9 @@
       margin-left: 6px;
     }
     .cnt.live { background: #ef4444; color: #fff; }
+    .cnt.globo { background: #0284c7; color: #fff; }
 
-    /* Lista de canais / eventos (altura fixa curta) */
+    /* Lista de canais / eventos (altura fixa) */
     .row {
       width: 100%;
       height: 56px;
@@ -220,7 +221,7 @@
       background: #0b101a;
       border-top: 1px solid #1e293b;
       padding: 8px 10px;
-      max-height: 155px;
+      max-height: 150px;
       overflow-y: auto;
       flex-shrink: 0;
     }
@@ -253,7 +254,7 @@
     }
     .src.active { background: #0c3b5a; border-color: #38bdf8; color: #fff; }
 
-    /* Tela cheia 100% limpa (sem nenhum botão na tela) */
+    /* Tela cheia 100% limpa */
     .col-player.open.hud-hidden {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -283,6 +284,7 @@
     }
 
     @media (max-width: 820px) {
+      body { overflow: auto; }
       .grid { flex-direction: column; height: auto; }
       .col-cats { width: 100%; display: flex; gap: 6px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #1e293b; }
       .cat { width: auto; flex-shrink: 0; margin-bottom: 0; }
@@ -314,7 +316,14 @@
 
       <div class="stage">
         <div class="placeholder" id="placeholder">Escolha um canal na lista ao lado</div>
-        <iframe id="frame" src="about:blank" frameborder="0" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+        <iframe
+          id="frame"
+          tabindex="-1"
+          src="about:blank"
+          frameborder="0"
+          allowfullscreen
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture">
+        </iframe>
       </div>
 
       <div class="sources">
@@ -344,6 +353,7 @@
       var activeEmbedIdx = 0;
       var fullscreen = false;
       var lastFocus = null;
+      var lastGoodBtn = null;
       var tapTimer = null;
       var toastTimer = null;
 
@@ -383,6 +393,11 @@
 
       function safeUrl(u) {
         return typeof u === 'string' && /^https?:\/\//i.test(u);
+      }
+
+      function isGloboChannel(ch) {
+        if (!ch || !ch.name) return false;
+        return /\bglobo\b/i.test(norm(ch.name));
       }
 
       function getJSON(path, cb) {
@@ -475,10 +490,48 @@
         });
       }
 
+      /* Constrói a lista dedicada da categoria Globo (se um canal Globo tiver muitas fontes, expande cada fonte como linha própria) */
+      function buildGloboEntries() {
+        var out = [], i, j;
+        for (i = 0; i < channels.length; i++) {
+          var ch = channels[i];
+          if (!isGloboChannel(ch)) continue;
+          var validEmbeds = [];
+          if (ch.embeds && ch.embeds.length) {
+            for (j = 0; j < ch.embeds.length; j++) {
+              if (ch.embeds[j] && safeUrl(ch.embeds[j].embed_url)) validEmbeds.push(ch.embeds[j]);
+            }
+          }
+          if (validEmbeds.length > 3) {
+            for (j = 0; j < validEmbeds.length; j++) {
+              var emb = validEmbeds[j];
+              out.push({
+                t: 'channel',
+                d: ch,
+                singleEmbed: emb,
+                singleIdx: j,
+                customName: emb.provider ? (ch.name + ' — ' + emb.provider) : (ch.name + ' #' + (j + 1))
+              });
+            }
+          } else {
+            out.push({ t: 'channel', d: ch });
+          }
+        }
+        out.sort(function (a, b) {
+          var na = a.customName || a.d.name || '';
+          var nb = b.customName || b.d.name || '';
+          return na.localeCompare(nb);
+        });
+        return out;
+      }
+
       function renderCats() {
         var map = {}, names = [], i, liveCnt = 0;
+        var globoItems = buildGloboEntries();
+
         for (i = 0; i < eventsToday.length; i++) if (isLive(eventsToday[i])) liveCnt++;
         for (i = 0; i < channels.length; i++) {
+          if (isGloboChannel(channels[i])) continue; // Fica na categoria própria Globo
           var c = (channels[i].category || 'Outros').replace(/^\s+|\s+$/g, '') || 'Outros';
           if (!map[c]) { map[c] = 0; names.push(c); }
           map[c]++;
@@ -486,11 +539,11 @@
         names.sort(function (a, b) { return a.localeCompare(b); });
 
         elCats.textContent = '';
-        function addCat(id, label, count, liveBadge) {
+        function addCat(id, label, count, badgeCls) {
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'cat' + (activeCat === id ? ' active' : '');
-          b.innerHTML = '<span></span><span class="cnt' + (liveBadge ? ' live' : '') + '"></span>';
+          b.innerHTML = '<span></span><span class="cnt' + (badgeCls ? ' ' + badgeCls : '') + '"></span>';
           b.firstChild.textContent = label;
           b.lastChild.textContent = String(count);
           b.onclick = function () {
@@ -501,9 +554,16 @@
           elCats.appendChild(b);
         }
 
-        addCat('events', '● Eventos Hoje', eventsToday.length, liveCnt > 0);
-        addCat('all', 'Todos os Canais', channels.length, false);
-        for (i = 0; i < names.length; i++) addCat('c:' + names[i], names[i], map[names[i]], false);
+        addCat('events', '● Eventos Hoje', eventsToday.length, liveCnt > 0 ? 'live' : '');
+        if (globoItems.length > 0) addCat('globo', '● Globo', globoItems.length, 'globo');
+        addCat('all', 'Todos os Canais', channels.length, '');
+        for (i = 0; i < names.length; i++) addCat('c:' + names[i], names[i], map[names[i]], '');
+      }
+
+      function getEntryKey(item) {
+        var d = item.d;
+        var base = item.t + ':' + (d.id || d.slug || d.name || evTitle(d));
+        return item.singleEmbed ? (base + ':e' + item.singleIdx) : base;
       }
 
       function renderList(focusFirst) {
@@ -512,11 +572,15 @@
 
         if (activeCat === 'events') {
           for (i = 0; i < eventsToday.length; i++) currentList.push({ t: 'event', d: eventsToday[i] });
+        } else if (activeCat === 'globo') {
+          currentList = buildGloboEntries();
         } else {
           var target = activeCat.indexOf('c:') === 0 ? activeCat.slice(2) : null;
           for (i = 0; i < channels.length; i++) {
-            var cat = (channels[i].category || 'Outros').replace(/^\s+|\s+$/g, '') || 'Outros';
-            if (!target || cat === target) currentList.push({ t: 'channel', d: channels[i] });
+            var ch = channels[i];
+            if (target && isGloboChannel(ch)) continue;
+            var cat = (ch.category || 'Outros').replace(/^\s+|\s+$/g, '') || 'Outros';
+            if (!target || cat === target) currentList.push({ t: 'channel', d: ch });
           }
           currentList.sort(function (a, b) { return String(a.d.name || '').localeCompare(String(b.d.name || '')); });
         }
@@ -534,8 +598,8 @@
           (function (item, idx) {
             var isEv = item.t === 'event';
             var d = item.d;
-            var key = item.t + ':' + (d.id || d.slug || d.name || evTitle(d));
-            var title = isEv ? evTitle(d) : (d.name || 'Canal');
+            var key = getEntryKey(item);
+            var title = item.customName || (isEv ? evTitle(d) : (d.name || 'Canal'));
 
             var row = document.createElement('button');
             row.type = 'button';
@@ -568,7 +632,12 @@
               tg.className = 'tag ' + (isLive(d) ? 'tag-live' : 'tag-hoje');
               tg.textContent = isLive(d) ? 'AO VIVO' : 'HOJE';
               rt.appendChild(tg);
-            } else if (d.embeds && d.embeds.length > 1) {
+            } else if (item.singleEmbed && item.singleEmbed.quality) {
+              var tq = document.createElement('span');
+              tq.className = 'tag tag-src';
+              tq.textContent = item.singleEmbed.quality;
+              rt.appendChild(tq);
+            } else if (!item.singleEmbed && d.embeds && d.embeds.length > 1) {
               var ts = document.createElement('span');
               ts.className = 'tag tag-src';
               ts.textContent = d.embeds.length + ' fontes';
@@ -599,6 +668,14 @@
         }
       }
 
+      /* Atualiza só a classe active sem recriar botões (evita perder foco e voltar pro topo) */
+      function updateSourceActiveUI() {
+        var btns = elSrcGrid.querySelectorAll('.src');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].className = 'src' + (i === activeEmbedIdx ? ' active' : '');
+        }
+      }
+
       function renderSources() {
         elSrcTitle.textContent = 'Fontes (' + activeEmbeds.length + ')';
         elSrcGrid.textContent = '';
@@ -620,20 +697,22 @@
         activeEmbedIdx = idx;
         elHolder.style.display = 'none';
         elFrame.src = activeEmbeds[idx].embed_url;
-        renderSources();
+        updateSourceActiveUI();
       }
 
-      function loadIntoPlayer(type, d) {
+      function loadIntoPlayer(type, d, singleEmbed, customName) {
         btnPlay.disabled = false;
         btnFs.disabled = false;
-        elPname.textContent = type === 'event' ? evTitle(d) : (d.name || 'Canal');
+        elPname.textContent = customName || (type === 'event' ? evTitle(d) : (d.name || 'Canal'));
         var epg = d.epg && d.epg.current && d.epg.current.title;
         elPdesc.textContent = type === 'event'
           ? (evComp(d) + (isLive(d) ? ' • AO VIVO' : ' • HOJE'))
           : trunc(epg || d.description || d.category || 'Ao vivo', 65);
 
         activeEmbeds = [];
-        if (d.embeds && d.embeds.length) {
+        if (singleEmbed && safeUrl(singleEmbed.embed_url)) {
+          activeEmbeds.push(singleEmbed);
+        } else if (d.embeds && d.embeds.length) {
           for (var i = 0; i < d.embeds.length; i++) {
             if (d.embeds[i] && safeUrl(d.embeds[i].embed_url)) activeEmbeds.push(d.embeds[i]);
           }
@@ -655,7 +734,7 @@
         if (!item) return;
         activeIdx = idx;
         var d = item.d;
-        activeKey = item.t + ':' + (d.id || d.slug || d.name || evTitle(d));
+        activeKey = getEntryKey(item);
 
         var rows = elList.querySelectorAll('.row');
         for (var i = 0; i < rows.length; i++) {
@@ -666,10 +745,10 @@
           elPname.textContent = evTitle(d);
           elPdesc.textContent = 'Buscando fontes...';
           getJSON('/sports/' + encodeURIComponent(d.id), function (err, res) {
-            loadIntoPlayer('event', (!err && res && res.data) ? res.data : d);
+            loadIntoPlayer('event', (!err && res && res.data) ? res.data : d, null, null);
           });
         } else {
-          loadIntoPlayer(item.t, d);
+          loadIntoPlayer(item.t, d, item.singleEmbed || null, item.customName || null);
         }
       }
 
@@ -685,21 +764,42 @@
           return;
         }
         try {
-          elFrame.focus();
           if (elFrame.contentWindow) elFrame.contentWindow.postMessage('play', '*');
         } catch (e) {}
       }
-      window.triggerPlayerTap = function () { tapPlay(false); };
 
       elFrame.onload = function () {
-        if (elFrame.src && elFrame.src !== 'about:blank' && window.AndroidTV && window.AndroidTV.tap) {
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(function () { tapPlay(true); }, 1800);
+        if (elFrame.src && elFrame.src !== 'about:blank') {
+          // Se o iframe roubou foco ao carregar, puxa de volta para o botão ativo
+          if (!fullscreen && document.activeElement === elFrame && lastGoodBtn) {
+            window.focus();
+            lastGoodBtn.focus();
+          }
+          if (window.AndroidTV && window.AndroidTV.tap) {
+            clearTimeout(tapTimer);
+            tapTimer = setTimeout(function () { tapPlay(true); }, 1800);
+          }
         }
       };
 
+      // Proteção anti-travamento: impede iframe de sequestrar foco no navegador
+      document.addEventListener('focusin', function (e) {
+        if (e.target && e.target.tagName === 'BUTTON') lastGoodBtn = e.target;
+      });
+      window.addEventListener('blur', function () {
+        if (!fullscreen && document.activeElement === elFrame) {
+          setTimeout(function () {
+            if (!fullscreen && document.activeElement === elFrame) {
+              window.focus();
+              if (lastGoodBtn && document.contains(lastGoodBtn)) lastGoodBtn.focus();
+              else if (!btnFs.disabled) btnFs.focus();
+            }
+          }, 80);
+        }
+      });
+
       function enterFs(el) {
-        lastFocus = el || document.activeElement;
+        lastFocus = el || lastGoodBtn || document.activeElement;
         fullscreen = true;
         elOverlay.className = 'col-player open hud-hidden';
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -710,8 +810,9 @@
         if (!fullscreen) return;
         fullscreen = false;
         elOverlay.className = 'col-player';
-        if (lastFocus && lastFocus.focus) lastFocus.focus();
-        else btnFs.focus();
+        window.focus();
+        if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+        else if (!btnFs.disabled) btnFs.focus();
       }
 
       function loadAll(focusFirst) {
@@ -751,37 +852,141 @@
         });
       }
 
-      function moveFocus(dir) {
-        var nodes = document.querySelectorAll('button');
-        var list = [], i;
-        for (i = 0; i < nodes.length; i++) {
-          if (!nodes[i].disabled && nodes[i].offsetParent !== null) list.push(nodes[i]);
-        }
-        var active = document.activeElement;
-        if (list.indexOf(active) === -1) { if (list[0]) list[0].focus(); return; }
+      /* Navegação por colunas: trava no topo/fim de cada lista sem nunca pular pro começo */
+      function focusEl(el) {
+        if (!el || el.disabled) return;
+        el.focus();
+        lastGoodBtn = el;
+        try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      }
 
-        var c = active.getBoundingClientRect();
-        var cx = c.left + c.width / 2, cy = c.top + c.height / 2;
-        var best = null, bestScore = 1e9;
-        for (i = 0; i < list.length; i++) {
-          var el = list[i];
-          if (el === active) continue;
-          var r = el.getBoundingClientRect();
-          var dx = (r.left + r.width / 2) - cx;
-          var dy = (r.top + r.height / 2) - cy;
-          if (dir === 39 && dx <= 10) continue;
-          if (dir === 37 && dx >= -10) continue;
-          if (dir === 40 && dy <= 10) continue;
-          if (dir === 38 && dy >= -10) continue;
-          var p = (dir === 37 || dir === 39) ? Math.abs(dx) : Math.abs(dy);
-          var s = (dir === 37 || dir === 39) ? Math.abs(dy) : Math.abs(dx);
-          if (p + s * 2.4 < bestScore) { bestScore = p + s * 2.4; best = el; }
+      function getButtons(parent) {
+        var all = parent.querySelectorAll('button'), out = [];
+        for (var i = 0; i < all.length; i++) {
+          if (!all[i].disabled && all[i].offsetParent !== null) out.push(all[i]);
         }
-        if (best) {
-          best.focus();
-          try { best.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        return out;
+      }
+
+      function inBox(el, box) {
+        var cur = el;
+        while (cur) { if (cur === box) return true; cur = cur.parentNode; }
+        return false;
+      }
+
+      function moveFocus(dir) {
+        var active = document.activeElement;
+        if (!active || active.tagName !== 'BUTTON') {
+          if (lastGoodBtn && document.contains(lastGoodBtn) && !lastGoodBtn.disabled) {
+            focusEl(lastGoodBtn);
+          } else {
+            var firstList = elList.querySelector('.row') || elCats.querySelector('.cat');
+            if (firstList) focusEl(firstList);
+          }
+          return;
+        }
+
+        // 1. Dentro da coluna Categorias
+        if (inBox(active, elCats)) {
+          var cats = getButtons(elCats), ci = cats.indexOf(active);
+          if (dir === 40 && ci < cats.length - 1) focusEl(cats[ci + 1]);
+          else if (dir === 38 && ci > 0) focusEl(cats[ci - 1]);
+          else if (dir === 39) {
+            var targetRow = elList.querySelector('.row.active') || elList.querySelector('.row');
+            if (targetRow) focusEl(targetRow);
+          }
+          return;
+        }
+
+        // 2. Dentro da coluna Lista de Canais/Eventos
+        if (inBox(active, elList)) {
+          var rows = getButtons(elList), ri = rows.indexOf(active);
+          if (dir === 40 && ri < rows.length - 1) focusEl(rows[ri + 1]);
+          else if (dir === 38 && ri > 0) focusEl(rows[ri - 1]);
+          else if (dir === 37) {
+            var actCat = elCats.querySelector('.cat.active') || elCats.querySelector('.cat');
+            if (actCat) focusEl(actCat);
+          } else if (dir === 39) {
+            if (!btnFs.disabled) focusEl(btnFs);
+            else if (!btnPlay.disabled) focusEl(btnPlay);
+            else {
+              var firstSrc = elSrcGrid.querySelector('.src.active') || elSrcGrid.querySelector('.src');
+              if (firstSrc) focusEl(firstSrc);
+            }
+          }
+          return;
+        }
+
+        // 3. Botões Play / Tela Cheia
+        if (active === btnPlay || active === btnFs) {
+          if (dir === 37) {
+            if (active === btnFs && !btnPlay.disabled) focusEl(btnPlay);
+            else {
+              var rBack = elList.querySelector('.row.active') || elList.querySelector('.row');
+              if (rBack) focusEl(rBack);
+            }
+          } else if (dir === 39 && active === btnPlay && !btnFs.disabled) {
+            focusEl(btnFs);
+          } else if (dir === 40) {
+            var sFirst = elSrcGrid.querySelector('.src.active') || elSrcGrid.querySelector('.src');
+            if (sFirst) focusEl(sFirst);
+          }
+          return;
+        }
+
+        // 4. Dentro da grade de Fontes (nunca volta pro topo ao chegar no fim)
+        if (inBox(active, elSrcGrid)) {
+          var srcs = getButtons(elSrcGrid);
+          var c = active.getBoundingClientRect();
+          var cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+          var best = null, bestScore = 1e9;
+
+          for (var i = 0; i < srcs.length; i++) {
+            var el = srcs[i];
+            if (el === active) continue;
+            var r = el.getBoundingClientRect();
+            var dx = (r.left + r.width / 2) - cx;
+            var dy = (r.top + r.height / 2) - cy;
+            if (dir === 39 && (dx <= 10 || Math.abs(dy) > 28)) continue;
+            if (dir === 37 && (dx >= -10 || Math.abs(dy) > 28)) continue;
+            if (dir === 40 && dy <= 10) continue;
+            if (dir === 38 && dy >= -10) continue;
+            var p = (dir === 37 || dir === 39) ? Math.abs(dx) : Math.abs(dy);
+            var s = (dir === 37 || dir === 39) ? Math.abs(dy) : Math.abs(dx);
+            if (p + s * 2.5 < bestScore) { bestScore = p + s * 2.5; best = el; }
+          }
+
+          if (best) {
+            focusEl(best);
+          } else if (dir === 38) {
+            if (!btnFs.disabled) focusEl(btnFs);
+            else if (!btnPlay.disabled) focusEl(btnPlay);
+          } else if (dir === 37) {
+            var rLeft = elList.querySelector('.row.active') || elList.querySelector('.row');
+            if (rLeft) focusEl(rLeft);
+          }
+          // Se dir === 40 ou 39 sem próximo botão, para no último (não volta pro topo)
         }
       }
+
+      /* Ponte nativa chamada pelo MainActivity.java (imune a roubo de foco do iframe) */
+      window.tvArrow = function (code) {
+        if (fullscreen) return;
+        moveFocus(code);
+      };
+      window.tvEnter = function () {
+        if (fullscreen) { tapPlay(false); return; }
+        var el = (document.activeElement && document.activeElement.tagName === 'BUTTON')
+          ? document.activeElement
+          : lastGoodBtn;
+        if (el && !el.disabled) el.click();
+      };
+      window.tvZap = function (delta) {
+        if (currentList.length > 1 && activeIdx >= 0) {
+          openItem((activeIdx + delta + currentList.length) % currentList.length);
+        }
+      };
+      window.triggerPlayerTap = function () { tapPlay(false); };
 
       document.onkeydown = function (e) {
         e = e || window.event;
@@ -790,14 +995,12 @@
         if (k === 27 || k === 461 || k === 10009 || k === 8) {
           if (fullscreen) { e.preventDefault(); exitFs(); return; }
         }
-
         if (fullscreen) {
           if (k === 13 || k === 23 || k === 179) { e.preventDefault(); tapPlay(false); }
-          else if ((k === 33 || k === 427) && currentList.length > 1) { e.preventDefault(); openItem((activeIdx + 1) % currentList.length); }
-          else if ((k === 34 || k === 428) && currentList.length > 1) { e.preventDefault(); openItem((activeIdx - 1 + currentList.length) % currentList.length); }
+          else if (k === 33 || k === 427) { e.preventDefault(); window.tvZap(1); }
+          else if (k === 34 || k === 428) { e.preventDefault(); window.tvZap(-1); }
           return;
         }
-
         if (k >= 37 && k <= 40) {
           e.preventDefault();
           moveFocus(k);
