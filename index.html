@@ -120,7 +120,6 @@
       margin-left: 6px;
     }
     .cnt.live { background: #ef4444; color: #fff; }
-    .cnt.globo { background: #0284c7; color: #fff; }
 
     /* Lista de canais / eventos (altura fixa) */
     .row {
@@ -395,9 +394,23 @@
         return typeof u === 'string' && /^https?:\/\//i.test(u);
       }
 
-      function isGloboChannel(ch) {
+      function isGloboNews(ch) {
         if (!ch || !ch.name) return false;
+        return /globo\s*news/i.test(norm(ch.name));
+      }
+
+      function isGloboChannel(ch) {
+        if (!ch || !ch.name || isGloboNews(ch)) return false;
         return /\bglobo\b/i.test(norm(ch.name));
+      }
+
+      function getChannelCategory(ch) {
+        if (!ch) return 'Outros';
+        var n = norm(ch.name || '');
+        if (isGloboNews(ch)) return 'Notícias';
+        if (/hbo\s*mundi/i.test(n)) return 'Filmes e Séries';
+        var c = String(ch.category || '').replace(/^\s+|\s+$/g, '');
+        return c || 'Outros';
       }
 
       function getJSON(path, cb) {
@@ -490,7 +503,6 @@
         });
       }
 
-      /* Constrói a lista dedicada da categoria Globo (se um canal Globo tiver muitas fontes, expande cada fonte como linha própria) */
       function buildGloboEntries() {
         var out = [], i, j;
         for (i = 0; i < channels.length; i++) {
@@ -531,8 +543,8 @@
 
         for (i = 0; i < eventsToday.length; i++) if (isLive(eventsToday[i])) liveCnt++;
         for (i = 0; i < channels.length; i++) {
-          if (isGloboChannel(channels[i])) continue; // Fica na categoria própria Globo
-          var c = (channels[i].category || 'Outros').replace(/^\s+|\s+$/g, '') || 'Outros';
+          if (isGloboChannel(channels[i])) continue;
+          var c = getChannelCategory(channels[i]);
           if (!map[c]) { map[c] = 0; names.push(c); }
           map[c]++;
         }
@@ -555,8 +567,8 @@
         }
 
         addCat('events', '● Eventos Hoje', eventsToday.length, liveCnt > 0 ? 'live' : '');
-        if (globoItems.length > 0) addCat('globo', '● Globo', globoItems.length, 'globo');
         addCat('all', 'Todos os Canais', channels.length, '');
+        if (globoItems.length > 0) addCat('globo', 'Globo', globoItems.length, '');
         for (i = 0; i < names.length; i++) addCat('c:' + names[i], names[i], map[names[i]], '');
       }
 
@@ -579,7 +591,7 @@
           for (i = 0; i < channels.length; i++) {
             var ch = channels[i];
             if (target && isGloboChannel(ch)) continue;
-            var cat = (ch.category || 'Outros').replace(/^\s+|\s+$/g, '') || 'Outros';
+            var cat = getChannelCategory(ch);
             if (!target || cat === target) currentList.push({ t: 'channel', d: ch });
           }
           currentList.sort(function (a, b) { return String(a.d.name || '').localeCompare(String(b.d.name || '')); });
@@ -648,7 +660,7 @@
             sub.className = 'rsub';
             var desc = isEv
               ? evComp(d)
-              : ((d.epg && d.epg.current && d.epg.current.title) || d.description || d.category || 'Ao vivo');
+              : ((d.epg && d.epg.current && d.epg.current.title) || d.description || getChannelCategory(d) || 'Ao vivo');
             sub.textContent = trunc(desc, 42);
 
             info.appendChild(rt);
@@ -668,7 +680,6 @@
         }
       }
 
-      /* Atualiza só a classe active sem recriar botões (evita perder foco e voltar pro topo) */
       function updateSourceActiveUI() {
         var btns = elSrcGrid.querySelectorAll('.src');
         for (var i = 0; i < btns.length; i++) {
@@ -707,7 +718,7 @@
         var epg = d.epg && d.epg.current && d.epg.current.title;
         elPdesc.textContent = type === 'event'
           ? (evComp(d) + (isLive(d) ? ' • AO VIVO' : ' • HOJE'))
-          : trunc(epg || d.description || d.category || 'Ao vivo', 65);
+          : trunc(epg || d.description || getChannelCategory(d) || 'Ao vivo', 65);
 
         activeEmbeds = [];
         if (singleEmbed && safeUrl(singleEmbed.embed_url)) {
@@ -770,7 +781,6 @@
 
       elFrame.onload = function () {
         if (elFrame.src && elFrame.src !== 'about:blank') {
-          // Se o iframe roubou foco ao carregar, puxa de volta para o botão ativo
           if (!fullscreen && document.activeElement === elFrame && lastGoodBtn) {
             window.focus();
             lastGoodBtn.focus();
@@ -782,7 +792,6 @@
         }
       };
 
-      // Proteção anti-travamento: impede iframe de sequestrar foco no navegador
       document.addEventListener('focusin', function (e) {
         if (e.target && e.target.tagName === 'BUTTON') lastGoodBtn = e.target;
       });
@@ -852,7 +861,6 @@
         });
       }
 
-      /* Navegação por colunas: trava no topo/fim de cada lista sem nunca pular pro começo */
       function focusEl(el) {
         if (!el || el.disabled) return;
         el.focus();
@@ -886,7 +894,6 @@
           return;
         }
 
-        // 1. Dentro da coluna Categorias
         if (inBox(active, elCats)) {
           var cats = getButtons(elCats), ci = cats.indexOf(active);
           if (dir === 40 && ci < cats.length - 1) focusEl(cats[ci + 1]);
@@ -898,7 +905,6 @@
           return;
         }
 
-        // 2. Dentro da coluna Lista de Canais/Eventos
         if (inBox(active, elList)) {
           var rows = getButtons(elList), ri = rows.indexOf(active);
           if (dir === 40 && ri < rows.length - 1) focusEl(rows[ri + 1]);
@@ -917,7 +923,6 @@
           return;
         }
 
-        // 3. Botões Play / Tela Cheia
         if (active === btnPlay || active === btnFs) {
           if (dir === 37) {
             if (active === btnFs && !btnPlay.disabled) focusEl(btnPlay);
@@ -934,7 +939,6 @@
           return;
         }
 
-        // 4. Dentro da grade de Fontes (nunca volta pro topo ao chegar no fim)
         if (inBox(active, elSrcGrid)) {
           var srcs = getButtons(elSrcGrid);
           var c = active.getBoundingClientRect();
@@ -965,11 +969,9 @@
             var rLeft = elList.querySelector('.row.active') || elList.querySelector('.row');
             if (rLeft) focusEl(rLeft);
           }
-          // Se dir === 40 ou 39 sem próximo botão, para no último (não volta pro topo)
         }
       }
 
-      /* Ponte nativa chamada pelo MainActivity.java (imune a roubo de foco do iframe) */
       window.tvArrow = function (code) {
         if (fullscreen) return;
         moveFocus(code);
